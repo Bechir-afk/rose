@@ -2,19 +2,31 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rose • FORM//FLUX</title>
+<title>A rose for MJ</title>
 <style>
 body{margin:0;background:#000;color:#fff;font:14px system-ui;overflow:hidden}
-canvas{display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;cursor:grab}
+canvas{display:block;width:51vw;height:100vh;height:100dvh;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
 button{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));right:16px;background:#101012b0;color:white;border:1px solid #fff5;border-radius:24px;padding:10px 18px;cursor:pointer}
 p{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
+
+#message{position:fixed;left:51%;right:3%;top:50%;transform:translateY(-50%);color:#ff9cbd;
+ font:500 min(2.3vw,5.2dvh)/1.58 "SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ text-shadow:0 0 6px #ff347b88,0 0 22px #ff155a66;pointer-events:none}
+#message span{display:inline-block;white-space:pre}
+#message .bright{color:#ffe1ec;text-shadow:0 0 7px #ff5a97,0 0 21px #ff1464}
+#message div{white-space:nowrap}
+@media(max-aspect-ratio: 1/1){
+ canvas{width:100vw;height:64dvh}
+ #message{left:0;right:0;top:calc(82dvh - 26px);text-align:center;font-size:min(4.65vw,3.34dvh)}
+}
 </style>
 <canvas aria-label="Rose made of code. Drag or use arrow keys to rotate. Pinch, scroll or use plus and minus to zoom. Press Home to reset the view." tabindex="0"></canvas>
+<section id="message" hidden>A rose fades eventually, MJ, but you’re the one thing in my life that just keeps getting more beautiful.</section>
 <button hidden>Pause</button>
 <p>Growing rose…</p>
 <script type="module">
-import('./rose.js').catch(error=>{
+import('./rose.js?v=mj1').catch(error=>{
  document.querySelector('p').textContent='This rose needs WebGL 2. Try a browser with graphics acceleration enabled.';
  console.error(error);
 });

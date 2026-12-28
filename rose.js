@@ -82,7 +82,7 @@ void main(){
  p+=.0035*vec3(sin(seed*477.),cos(seed*813.),sin(seed*617.));
  p+=flight*vec3(cos(angle)*1.25,sin(seed*783.)*.95,sin(angle));
  float wind=step(.984,seed)*smoothstep(7.,15.,time)*fract(seed*3741.);
- p+=wind*vec3(sin(seed*700.)*.65,.86,cos(seed*315.)*.3);
+ p+=wind*vec3(sin(seed*700.+time*.38)*.65,.86+.2*sin(seed*777.+time*.65),cos(seed*315.)*.3);
  gl_PointSize=max(1.6,size*(.78+.43*fract(seed*29.)));
  #endif
  info=vec4(age,data.yzw);
@@ -116,20 +116,56 @@ void main(){
  gl_FragColor=vec4(mix(pink,green,info.z),smoothstep(-.78,.2,info.x)*intensity*(ink+glow)*(1.-.42*info.z));
 }`}));
 skin.frustumCulled=glyphs.frustumCulled=false;scene.add(skin,glyphs);
+// Settle the letters on the same clock as the rose, including pause and resume.
+const message=document.querySelector('#message');
+const sentence=message.textContent;
+message.setAttribute('aria-label',sentence);
+message.replaceChildren();
+const chars=[], symbols='<>+*{}01/[]#@';
+let offset=0;
+for(const count of [5,5,6,3]){
+ const row=document.createElement('div');
+ row.setAttribute('aria-hidden','true');
+ const line=sentence.slice(offset).split(' ').slice(0,count).join(' ');
+ for(const letter of line){
+  const node=document.createElement('span');
+  if(line.startsWith('getting')||line.startsWith('more')||offset===25||offset===26)node.className='bright';
+  row.append(node);
+  chars.push({node,letter,start:3+offset*.087,x:(random()-.5)*9,y:(random()-.5)*10,done:false});
+  offset++;
+ }
+ offset++;
+ message.append(row);
+}
+message.hidden=false;
+function reveal(time){
+ for(const c of chars){
+  if(c.done)continue;
+  const k=smooth(c.start,c.start+1.15,time);
+  if(k===1){
+   c.node.textContent=c.letter;c.node.removeAttribute('style');c.done=true;
+  }else if(k>0){
+   c.node.textContent=c.letter===' '||k>.82?c.letter:symbols[Math.floor(14*time+c.start*31)%symbols.length];
+   c.node.style.opacity=k;
+   c.node.style.transform='translate('+c.x*(1-k)+'em,'+c.y*(1-k)+'em) scale('+(.45+.55*k)+')';
+  }else if(!c.node.textContent){c.node.textContent=' ';c.node.style.opacity=0}
+ }
+}
 let t=matchMedia('(prefers-reduced-motion: reduce)').matches?15:0;
 let raf;
 let running=t<15,zoom=1,yaw=0,tilt=0,last=performance.now(),previous=-1;
 function draw(){
+ reveal(t);
  const w=canvas.clientWidth,h=canvas.clientHeight;
  const span=Math.max(2.78,2.18*h/w)/zoom;
  const aim=-.25-.52*(1-smooth(0,3.6,t))+.18*smooth(2,5,t)*(1-smooth(6,11,t));
- const a=yaw-.55+1.05*smooth(-3,16,t)+.1*sin(.4*t);
- const e=clamp(tilt+.12+.38*smooth(3,11,t),-1.45,1.45);
+ const a=yaw-.55+1.05*smooth(-3,16,t)+.1*sin(.4*t)+.25*smooth(12,20,t)*sin(.24*t);
+ const e=clamp(tilt+.12+.38*smooth(3,11,t)+.045*smooth(12,20,t)*sin(.58*t),-1.45,1.45);
  camera.top=span/2;camera.bottom=-span/2;camera.right=span*w/h/2;camera.left=-camera.right;
  camera.position.set(9*sin(a)*cos(e),aim+9*sin(e),9*cos(a)*cos(e));
  camera.lookAt(0,aim,0);camera.updateProjectionMatrix();
  uniforms.size.value=.034*canvas.height/span;uniforms.time.value=t;
- if(previous!==t){bloom(t);previous=t}
+ if(previous<0||t<15||t-previous>.065){bloom(t);previous=t}
  renderer.render(scene,camera);
 }
 function resize(){
@@ -138,9 +174,9 @@ function resize(){
 }
 function frame(now){
  if(!running)return;
- t=Math.min(15,t+Math.max(0,now-last)/1000);last=now;draw();
- if(t<15)raf=requestAnimationFrame(frame);
- else{running=false;button.hidden=true}
+ raf=requestAnimationFrame(frame);
+ if(now-last<(t>15?32:16))return;
+ t+=Math.min(.25,(now-last)/1000);last=now;draw();
 }
 button.onclick=()=>{
  cancelAnimationFrame(raf);running=!running;button.textContent=running?'Pause':'Play';
@@ -171,5 +207,7 @@ canvas.onkeydown=e=>{
  e.preventDefault();draw();
 };
 addEventListener('resize',resize);
-resize();document.querySelector('p').remove();button.hidden=!running;
+resize();document.querySelector('p').remove();button.hidden=false;
+button.textContent=running?'Pause':'Play';
+document.addEventListener('visibilitychange',()=>{last=performance.now()});
 if(running){last=performance.now();raf=requestAnimationFrame(frame)}
