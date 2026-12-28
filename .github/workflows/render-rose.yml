@@ -1,0 +1,42 @@
+name: Render Rose
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/render-rose.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      EGL_PLATFORM: surfaceless
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Sxnjiq/formflux
+          ref: bc6ba0e74e969342380744349f4cd83e976da4bf
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Set up headless OpenGL
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri ffmpeg
+          python -m pip install -r requirements.txt
+          sed -i 's/create_standalone_context(require=410)/create_standalone_context(require=410, backend="egl")/' engine/renderer.py
+      - name: Render and verify the animation
+        run: |
+          python -u render.py rose
+          ffmpeg -v error -xerror -i out/formflux_rose.mp4 -f null -
+          cp LICENSE fonts/LICENSE_DEJAVU.txt out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rose-1080x1920
+          path: out/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
