@@ -4,17 +4,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rose • FORM//FLUX</title>
 <style>
-body{margin:0;background:#000;color:white;font:16px system-ui}
-video{display:block;width:100%;height:100vh;height:100dvh;object-fit:contain}
+body{margin:0;overflow:hidden;background:#000;color:white;font:16px system-ui}
+video{
+  position:absolute;left:50%;top:50%;
+  width:min(118vw,84.375vh);width:min(118vw,84.375dvh);
+  height:auto;aspect-ratio:9/16;transform:translate(-50%,-46%);
+}
 button{position:fixed;bottom:1rem;right:1rem;background:#111c;color:white;border:1px solid #fff6;border-radius:2rem;padding:.6rem 1rem;cursor:pointer}
 </style>
-<video poster="./rose.jpg" playsinline muted loop preload="auto" aria-label="A three-dimensional rose made from animated code" src="./rose.mp4"></video>
+<video poster="./rose.jpg" playsinline muted preload="auto" aria-label="A three-dimensional rose made from animated code" src="./rose.mp4"></video>
 <button type="button">Play</button>
 <script>
 const video=document.querySelector('video'), button=document.querySelector('button');
 function play(){video.play().catch(()=>button.textContent='Play')}
 video.onplay=()=>button.textContent='Pause';
 video.onpause=()=>button.textContent='Play';
+video.onended=()=>{button.hidden=true};
 button.onclick=()=>video.paused?play():video.pause();
 video.onerror=()=>{button.textContent='Video unavailable';button.disabled=true};
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
